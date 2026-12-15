@@ -1,4 +1,6 @@
 import os
+from typing import Annotated
+import operator
 
 import psycopg
 from dotenv import load_dotenv
@@ -11,17 +13,22 @@ from langchain.agents.middleware import (
 )
 from langchain.chat_models import init_chat_model
 from langchain_core.messages import AIMessage, RemoveMessage, ToolMessage
+from langgraph.graph import MessagesState
 from pydantic import BaseModel
 
 from context import DeskContext
 from guardrails import guardrails
-from prompts import desk_prompt
+from prompts import desk_prompt, fault_prompt
 from tools import check_outage, issue_credit, open_ticket
 
 BUSY_MESSAGE = "Our system is busy, please try again in a minute."
 POLITE_MESSAGE = "Sorry, this is taking longer than expected. Please try again in a moment."
 
 load_dotenv(override=True)
+
+
+class DeskState(MessagesState):
+    facts: Annotated[list[str], operator.add]
 
 
 class DeskReply(BaseModel):
@@ -78,7 +85,8 @@ agent = create_agent(model=model, tools=[], system_prompt=SYSTEM_PROMPT)
 fault_agent = create_agent(
     model=model,
     tools=[check_outage, open_ticket],
-    middleware=[*guardrails, desk_prompt, call_limit, safe_tool_calls],
+    middleware=[*guardrails, fault_prompt, call_limit, safe_tool_calls],
+    state_schema=DeskState,
     context_schema=DeskContext,
 )
 

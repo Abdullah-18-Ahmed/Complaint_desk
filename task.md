@@ -87,7 +87,7 @@ Rules of use (see `AGENTS.md` for the full process):
   `fault`, `billing`, `status`, `refuse`.
   *Done when:* Mermaid diagram prints; four messages reach four different nodes.
 
-- [ ] **Step 14 — Two checks at the same time** (FR-14)
+- [X] **Step 14 — Two checks at the same time** (FR-14)
   Parallel `check_outage` + `check_tickets` before `fault`; `facts` list with `operator.add`.
   *Done when:* timing print shows overlap; reply uses both facts; removing the reducer errors.
 

@@ -77,3 +77,12 @@ def build_system_prompt(customer_id: int, now: datetime) -> str:
 @dynamic_prompt
 def desk_prompt(request: ModelRequest[DeskContext]) -> str:
     return build_system_prompt(request.runtime.context.customer_id, desk_now())
+
+@dynamic_prompt
+def fault_prompt(request: ModelRequest[DeskContext]) -> str:
+    prompt = build_system_prompt(request.runtime.context.customer_id, desk_now())
+    facts = request.state.get("facts") or []
+    if facts:
+        prompt += " Facts from the system: " + " ".join(facts)
+        prompt += " In your reply, name any open ticket numbers from these facts."
+    return prompt
