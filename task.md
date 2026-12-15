@@ -31,7 +31,7 @@ Rules of use (see `AGENTS.md` for the full process):
 
 ## Phase 2 — the agent and its tools
 
-- [ ] **Step 4 — The model and an empty agent** (FR-4)
+- [X] **Step 4 — The model and an empty agent** (FR-4)
   `agent.py`: model from `MODEL`, low temperature, timeout, retries; `create_agent`, short prompt.
   *Done when:* "Who are you?" answers as the complaint desk; no model name in code.
 
