@@ -35,7 +35,7 @@ Rules of use (see `AGENTS.md` for the full process):
   `agent.py`: model from `MODEL`, low temperature, timeout, retries; `create_agent`, short prompt.
   *Done when:* "Who are you?" answers as the complaint desk; no model name in code.
 
-- [ ] **Step 5 — Read-only tools with safe SQL** (FR-5)
+- [X] **Step 5 — Read-only tools with safe SQL** (FR-5)
   `tools.py`: `check_outage(area)`, `get_ticket_status(ticket_id)`; parameterized only.
   *Done when:* ETA comes from the DB; injection string finds nothing; tables intact.
 
