@@ -22,7 +22,7 @@ def desk_now() -> datetime:
 
 def customer_facts(customer_id: int):
     query = """
-        select c.name, c.plan, c.area, o.note, o.eta
+        select c.name, c.plan, c.area, c.monthly_fee, o.note, o.eta, tk.open_tickets
         from customers c
         left join lateral (
             select note, eta
@@ -31,6 +31,14 @@ def customer_facts(customer_id: int):
             order by started_at desc
             limit 1
         ) o on true
+        left join lateral (
+            select string_agg(
+                t.id::text || ' (' || t.category || ', ' || t.status || ')',
+                '; ' order by t.id
+            ) as open_tickets
+            from tickets t
+            where t.customer_id = c.id and t.status <> 'resolved'
+        ) tk on true
         where c.id = %s
     """
     with get_connection() as connection:
@@ -43,7 +51,7 @@ def build_system_prompt(customer_id: int, now: datetime) -> str:
     facts = customer_facts(customer_id)
     if facts is None:
         return "You are the Sukoon Fiber complaint desk assistant."
-    name, plan, area, outage_note, outage_eta = facts
+    name, plan, area, monthly_fee, outage_note, outage_eta, open_tickets = facts
 
     if outage_note is None:
         outage_line = f"There is no active outage reported in {area}."
@@ -66,11 +74,13 @@ def build_system_prompt(customer_id: int, now: datetime) -> str:
     return (
         "You are the Sukoon Fiber complaint desk assistant. "
         f"Customer: {name} (plan {plan}, area {area}). "
+        f"Monthly fee: PKR {monthly_fee}. "
         f"{outage_line} "
         f"Current local time: {now:%A %H:%M}. "
         "Technician visit hours are 09:00-21:00. "
         f"{visit_line} "
-        "Stay on Sukoon Fiber topics: internet faults, speed, billing and tickets."
+        + (f"Open tickets: {open_tickets}. " if open_tickets else "")
+        + "Stay on Sukoon Fiber topics: internet faults, speed, billing and tickets."
     )
 
 
@@ -85,4 +95,19 @@ def fault_prompt(request: ModelRequest[DeskContext]) -> str:
     if facts:
         prompt += " Facts from the system: " + " ".join(facts)
         prompt += " In your reply, name any open ticket numbers from these facts."
+    prompt += (
+        " When the customer reports an internet fault, you must call open_ticket first, "
+        "without asking for permission or diagnostic details, then tell them the ticket number "
+        "and any outage ETA."
+    )
+    return prompt
+
+
+@dynamic_prompt
+def billing_prompt(request: ModelRequest[DeskContext]) -> str:
+    prompt = build_system_prompt(request.runtime.context.customer_id, desk_now())
+    prompt += (
+        " When the customer asks for a credit on an open ticket, call issue_credit "
+        "with that ticket id and the amount they asked for; one month means their monthly fee."
+    )
     return prompt

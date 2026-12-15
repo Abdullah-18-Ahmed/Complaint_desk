@@ -102,7 +102,7 @@ Rules of use (see `AGENTS.md` for the full process):
 
 ## Demo
 
-- [ ] **Final demo** (`spec.md` §13)
+- [X] **Final demo** (`spec.md` §13)
   Message 1 (0300-0000102): new ticket linked to the outage + DB ETA.
   Message 2 (same): same ticket, no new row.
   Message 3 (0300-0000107): `status` answers with ticket 1003.

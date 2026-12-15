@@ -59,8 +59,18 @@ def open_ticket(
     summary: str,
     runtime: ToolRuntime[DeskContext],
 ) -> dict:
-    """Open a complaint ticket for the customer, linking any active outage in their area."""
+    """Open a complaint ticket for the customer, linking any active outage in their area.
+
+    The category must be one of: no_internet, slow_speed, billing.
+    """
     customer_id = runtime.context.customer_id
+    text = category.lower()
+    if "bill" in text or "charge" in text or "refund" in text or "credit" in text:
+        category = "billing"
+    elif "slow" in text or "speed" in text:
+        category = "slow_speed"
+    else:
+        category = "no_internet"
 
     with get_connection() as connection:
         with connection.cursor() as cursor:

@@ -18,7 +18,7 @@ from pydantic import BaseModel
 
 from context import DeskContext
 from guardrails import guardrails
-from prompts import desk_prompt, fault_prompt
+from prompts import billing_prompt, desk_prompt, fault_prompt
 from tools import check_outage, issue_credit, open_ticket
 
 BUSY_MESSAGE = "Our system is busy, please try again in a minute."
@@ -103,6 +103,6 @@ fault_agent = create_agent(
 billing_agent = create_agent(
     model=model,
     tools=[issue_credit],
-    middleware=[*guardrails, desk_prompt, call_limit, safe_tool_calls, credit_gate],
+    middleware=[*guardrails, billing_prompt, call_limit, safe_tool_calls, credit_gate],
     context_schema=DeskContext,
 )
