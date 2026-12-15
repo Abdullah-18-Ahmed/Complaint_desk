@@ -53,7 +53,7 @@ Rules of use (see `AGENTS.md` for the full process):
   *Done when:* customer 2 opens one ticket with the DB ETA; customer 1 gets 1001, `is_new=False`;
   concurrent calls leave one row.
 
-- [ ] **Step 9 — Memory that lives in Neon** (FR-9)
+- [X] **Step 9 — Memory that lives in Neon** (FR-9)
   `PostgresSaver` on the same DB, `.setup()` once, one `thread_id` per customer conversation.
   *Done when:* ticket number is recalled after a restart; `checkpoint*` tables visible.
 
