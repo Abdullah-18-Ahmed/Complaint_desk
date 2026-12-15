@@ -43,7 +43,7 @@ Rules of use (see `AGENTS.md` for the full process):
   `context.py`: `DeskContext`; tools read it through `ToolRuntime`; ticket scoped to customer.
   *Done when:* no tool takes `customer_id`; customer 3 cannot read 1003; customer 7 can.
 
-- [ ] **Step 7 — A prompt that knows the customer and the hour** (FR-7)
+- [X] **Step 7 — A prompt that knows the customer and the hour** (FR-7)
   `prompts.py`: `@dynamic_prompt` with name, plan, area, active outage, visit hours, fakeable clock.
   *Done when:* customers 1 and 5 get different prompts; faked 11 pm promises next morning.
 
