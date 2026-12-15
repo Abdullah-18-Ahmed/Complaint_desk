@@ -82,7 +82,7 @@ Rules of use (see `AGENTS.md` for the full process):
 
 ## Phase 4 — the graph and the browser
 
-- [ ] **Step 13 — The triage graph** (FR-13)
+- [X] **Step 13 — The triage graph** (FR-13)
   `graph.py`: `StateGraph(MessagesState)` with `DeskContext`; `triage` → `Command(goto=…)`;
   `fault`, `billing`, `status`, `refuse`.
   *Done when:* Mermaid diagram prints; four messages reach four different nodes.
