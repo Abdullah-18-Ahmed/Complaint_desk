@@ -137,3 +137,49 @@ def open_ticket(
         "is_new": is_new,
         "outage_eta": eta.isoformat() if eta else None,
     }
+
+
+@tool
+def issue_credit(
+    ticket_id: int,
+    amount: int,
+    runtime: ToolRuntime[DeskContext],
+) -> str:
+    """Issue a refund credit on one of the customer's own tickets, up to one month's fee."""
+    customer_id = runtime.context.customer_id
+
+    with get_connection() as connection:
+        with connection.cursor() as cursor:
+            cursor.execute(
+                """
+                select c.monthly_fee
+                from tickets t
+                join customers c on c.id = t.customer_id
+                where t.id = %s and t.customer_id = %s
+                """,
+                (ticket_id, customer_id),
+            )
+            row = cursor.fetchone()
+            if row is None:
+                return "I can't find that ticket on your account."
+
+            monthly_fee = row[0]
+            if amount <= 0:
+                return "The credit amount must be a positive number."
+            if amount > monthly_fee:
+                return (
+                    f"That amount is above your monthly fee of PKR {monthly_fee}, "
+                    "so I can't approve it."
+                )
+
+            cursor.execute(
+                """
+                insert into credits (ticket_id, customer_id, amount, approved_by)
+                values (%s, %s, %s, %s)
+                returning id
+                """,
+                (ticket_id, customer_id, amount, "staff"),
+            )
+            credit_id = cursor.fetchone()[0]
+
+    return f"Credit {credit_id} of PKR {amount} approved for ticket {ticket_id}."

@@ -67,7 +67,7 @@ Rules of use (see `AGENTS.md` for the full process):
   *Done when:* cricket question gets the fixed reply with no `usage_metadata`; CNIC/email reach
   the model masked (proven by a `before_model` print).
 
-- [ ] **Step 11 — No money without a human** (FR-11)
+- [X] **Step 11 — No money without a human** (FR-11)
   `issue_credit(ticket_id, amount)`: own ticket, ≤ `monthly_fee`, `approved_by`;
   `HumanInTheLoopMiddleware`.
   *Done when:* approve adds exactly one row; reject adds none; over-cap refused even if approved.
