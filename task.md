@@ -19,7 +19,7 @@ Rules of use (see `AGENTS.md` for the full process):
   `db.py` (connection factory from `DATABASE_URL`), `check_db.py` (version + database name).
   *Done when:* version line prints; removing `DATABASE_URL` prints one sentence.
 
-- [ ] **Step 2 — Create the tables and load the data** (FR-2)
+- [X] **Step 2 — Create the tables and load the data** (FR-2)
   Add `schema.sql` and `seed.sql` from the appendix; run both; `counts.py`.
   *Done when:* counts print 8 / 2 / 4 / 6 / 0, and the duplicate open ticket insert is rejected.
 
