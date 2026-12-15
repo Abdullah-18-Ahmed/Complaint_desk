@@ -39,7 +39,7 @@ Rules of use (see `AGENTS.md` for the full process):
   `tools.py`: `check_outage(area)`, `get_ticket_status(ticket_id)`; parameterized only.
   *Done when:* ETA comes from the DB; injection string finds nothing; tables intact.
 
-- [ ] **Step 6 — The customer lives in runtime context** (FR-6)
+- [X] **Step 6 — The customer lives in runtime context** (FR-6)
   `context.py`: `DeskContext`; tools read it through `ToolRuntime`; ticket scoped to customer.
   *Done when:* no tool takes `customer_id`; customer 3 cannot read 1003; customer 7 can.
 

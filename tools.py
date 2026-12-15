@@ -1,5 +1,6 @@
-from langchain_core.tools import tool
+from langchain.tools import ToolRuntime, tool
 
+from context import DeskContext
 from db import get_connection
 
 
@@ -26,8 +27,8 @@ def check_outage(area: str) -> str:
 
 
 @tool
-def get_ticket_status(ticket_id: int) -> str:
-    """Look up one complaint ticket and return its status and latest update."""
+def get_ticket_status(ticket_id: int, runtime: ToolRuntime[DeskContext]) -> str:
+    """Look up one of the customer's own complaint tickets and return its status and latest update."""
     query = """
         select t.status, t.category, t.summary, e.note, e.at
         from tickets t
@@ -38,14 +39,14 @@ def get_ticket_status(ticket_id: int) -> str:
             order by at desc, id desc
             limit 1
         ) e on true
-        where t.id = %s
+        where t.id = %s and t.customer_id = %s
     """
     with get_connection() as connection:
         with connection.cursor() as cursor:
-            cursor.execute(query, (ticket_id,))
+            cursor.execute(query, (ticket_id, runtime.context.customer_id))
             row = cursor.fetchone()
     if row is None:
-        return f"I can't find a ticket with the number {ticket_id}."
+        return "I can't find that ticket on your account."
     status, category, summary, note, at = row
     latest = f"Latest update: {note} ({at.isoformat()})." if note else "No updates yet."
     return f"Ticket {ticket_id} ({category}) is {status}. {summary} {latest}"
