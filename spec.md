@@ -49,7 +49,7 @@ the database without a human lookup, and credits require a recorded human approv
 
 | Actor | Interaction |
 |---|---|
-| **Customer** | Chats in from the browser (Chainlit) or the web channel. Identified by registered phone number, never by the model. |
+| **Customer** | Chats in from the custom web app or the web channel. Identified by registered phone number, never by the model. |
 | **Support staff** | Reviews a pending credit request and approves or rejects it. Runs in the terminal today; buttons are a stretch goal. |
 | **Network engineer** | Stretch goal only: confirms a proposed outage before it is written to `outages`. |
 | **Desk (system)** | Routes the message, calls tools, reads and writes Postgres, and answers with typed output. |
@@ -73,12 +73,12 @@ The 15 build steps listed in `task.md`, covering:
 - Model call limits and calm handling of database errors.
 - A LangGraph triage graph with `fault`, `billing`, `status` and `refuse` routes.
 - Parallel outage and ticket checks before the fault agent.
-- A Chainlit browser app with phone lookup, streaming, per-session threads and tracing.
+- A custom web app (FastAPI + vanilla JS) with phone lookup, streaming, per-session threads and tracing.
 - The five-message demo.
 
 ### 4.2 Out of scope (stretch goals, only if time allows)
 
-- Approve/Reject buttons for credits inside Chainlit (`cl.AskActionMessage`).
+- Approve/Reject controls for credits inside the custom web app.
 - A "bill explainer" specialist agent.
 - Time travel: replay a conversation with a changed message.
 - Automatic outage detection after three tickets from one area.
@@ -144,7 +144,7 @@ create unique index one_open_ticket_per_category
 | **Middleware** | Off-topic refusal, PII masking, model call limit, human-in-the-loop approval, tool-error wrapping. |
 | **Triage graph** | `StateGraph(MessagesState)` with `triage` → `fault` / `billing` / `status` / `refuse`; parallel checks before `fault`. |
 | **Memory** | Postgres checkpointer on the same database; one thread per customer conversation. |
-| **Browser UI** | Chainlit app: phone lookup, session-scoped customer, streamed answers, tracing. |
+| **Browser UI** | Custom web app (FastAPI + vanilla JS): phone lookup, session-scoped customer, streamed answers, tracing. |
 
 Flow at a glance:
 
@@ -348,11 +348,11 @@ explainable.
 
 ### FR-15 — The Desk in a browser
 
-Wrap the graph in a Chainlit app:
+Wrap the graph in a custom web app (FastAPI + vanilla JS):
 
 - On chat start, ask for the registered phone number and look it up in plain Python, not with the
   model.
-- Keep `customer_id` in the Chainlit session and pass it as runtime context on every message.
+- Keep `customer_id` in the server-side session tied to the browser session id, and pass it as runtime context on every message.
 - An unknown number gets a polite refusal and no model call.
 - Use `AsyncPostgresSaver`, stream with `astream`, build `thread_id` from the session id.
 - Turn on LangSmith tracing for the demo. Credit approval stays in the terminal; buttons are a
@@ -482,7 +482,7 @@ approval buttons were built.
   `NOT VERIFIED`.
 - **SQL files:** `schema.sql` and `seed.sql` are not in the repository yet; they must be saved from
   the task-sheet appendix before FR-2.
-- **Credit approval channel:** terminal by default; Chainlit buttons are out of scope unless time
+- **Credit approval channel:** terminal by default; custom UI buttons are out of scope unless time
   allows.
 - **Sample data only:** no real phone number, CNIC, bill or screenshot may enter the database,
   prompts or repository.

@@ -91,9 +91,10 @@ Rules of use (see `AGENTS.md` for the full process):
   Parallel `check_outage` + `check_tickets` before `fault`; `facts` list with `operator.add`.
   *Done when:* timing print shows overlap; reply uses both facts; removing the reducer errors.
 
-- [ ] **Step 15 — The Desk in a browser** (FR-15)
-  `app.py`: Chainlit, phone lookup in plain Python, session `customer_id`, `AsyncPostgresSaver`,
-  `astream`, `thread_id` from session, LangSmith tracing.
+- [X] **Step 15 — The Desk in a browser** (FR-15)
+  `app.py`: FastAPI + custom HTML/JS UI, phone lookup in plain Python, server session
+  `customer_id`, `AsyncPostgresSaver`, SSE streaming via `astream`, `thread_id` from session,
+  LangSmith tracing.
   *Done when:* two windows, two customers, no shared data; tokens stream; one conversation = one
   trace.
 

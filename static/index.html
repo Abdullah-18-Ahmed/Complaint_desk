@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sukoon Fiber Complaint Desk</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <main class="desk">
+    <header class="desk-header">
+      <h1>Sukoon Fiber</h1>
+      <p>Complaint desk</p>
+    </header>
+
+    <section id="login" class="card">
+      <h2>Sign in</h2>
+      <p class="muted">Enter the phone number registered with your connection.</p>
+      <form id="login-form">
+        <input id="phone" name="phone" type="tel" autocomplete="tel"
+               placeholder="0300-0000101" required>
+        <button type="submit">Continue</button>
+      </form>
+      <p id="login-status" class="status" role="status"></p>
+    </section>
+
+    <section id="chat" class="card chat hidden">
+      <div class="chat-bar">
+        <span id="who"></span>
+        <button id="sign-out" class="link" type="button">change number</button>
+      </div>
+      <div id="messages" class="messages" aria-live="polite"></div>
+      <form id="chat-form" class="composer">
+        <input id="text" type="text" autocomplete="off"
+               placeholder="Describe your issue..." required>
+        <button type="submit">Send</button>
+      </form>
+    </section>
+  </main>
+  <script src="/static/app.js"></script>
+</body>
+</html>

@@ -60,6 +60,16 @@ class SafeToolCalls(AgentMiddleware):
                 status="error",
             )
 
+    async def awrap_tool_call(self, request, handler):
+        try:
+            return await handler(request)
+        except psycopg.Error:
+            return ToolMessage(
+                content=BUSY_MESSAGE,
+                tool_call_id=request.tool_call["id"],
+                status="error",
+            )
+
 
 call_limit = ModelCallLimitMiddleware(run_limit=8, exit_behavior="end")
 

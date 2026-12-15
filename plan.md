@@ -18,7 +18,7 @@ technical decisions for each phase. Requirements live in `spec.md`; the build or
 | **python-dotenv** | Loads `.env` |
 | **pydantic** | `DeskReply` output schema (ships with LangChain; verify import, do not add separately) |
 | **langchain-openai** | Chat model, selected by the `MODEL` string |
-| **Chainlit** | Browser chat UI, session, streaming |
+| **FastAPI + uvicorn** | Custom browser chat UI, session, SSE streaming (vanilla JS, no build step) |
 
 No other dependency may be added without explicit approval (see `AGENTS.md` C3).
 
@@ -27,7 +27,7 @@ No other dependency may be added without explicit approval (see `AGENTS.md` C3).
 ## 2. Dependencies and setup
 
 ```powershell
-uv add langchain langgraph "langchain[openai]" python-dotenv "psycopg[binary]" langgraph-checkpoint-postgres chainlit
+uv add langchain langgraph "langchain[openai]" python-dotenv "psycopg[binary]" langgraph-checkpoint-postgres fastapi uvicorn
 ```
 
 - Run through `uv run …`; never install globally.
@@ -80,7 +80,8 @@ Files are created only when their step needs them — no premature scaffolding (
 | `prompts.py` | Step 7 | `@dynamic_prompt` and the injectable clock |
 | `agent.py` | Step 4 | Model configuration, agent creation, middleware composition, `DeskReply` |
 | `graph.py` | Step 13 | Triage graph, routing, parallel prechecks |
-| `app.py` | Step 15 | Chainlit app, session, streaming, tracing |
+| `app.py` | Step 15 | FastAPI app, session, SSE streaming, tracing |
+| `static/` | Step 15 | `index.html`, `styles.css`, `app.js`: custom chat interface, no build step |
 | `test_*.py` | per step | Verification scripts (injection, ownership, concurrency, memory, guardrail, credit, limits, graph, parallel) |
 
 ---
@@ -140,10 +141,12 @@ Files are created only when their step needs them — no premature scaffolding (
   append to `facts`.
 - **Interrupt:** an approval pause in `billing` surfaces as `__interrupt__` and resumes with the
   staff decision.
-- **Chainlit:** `on_chat_start` asks for the phone number, looks it up with a parameterized query,
-  stores `customer_id` in the session; unknown → polite refusal, no model call. `on_message`
-  builds context, streams with `astream`, uses `AsyncPostgresSaver`, and derives `thread_id` from
-  the session id. Tracing is enabled by the LangSmith environment keys.
+- **Web app:** `GET /` serves the custom page; `POST /api/login` looks the phone up with a
+  parameterized query, stores `customer_id` in a server-side session; unknown → polite refusal,
+  no model call. `POST /api/chat` builds context, streams tokens as SSE with `astream`, uses
+  `AsyncPostgresSaver`, and derives `thread_id` from the session id. Tracing is enabled by the
+  LangSmith environment keys. On Windows, launch with `uv run python app.py`, which selects the
+  event loop that psycopg's async mode needs.
 
 ---
 
@@ -190,6 +193,6 @@ No test framework; scripts prove each step's acceptance check from `spec.md`:
 uv run python check_db.py
 uv run python counts.py
 uv run python test_open_ticket.py
-uv run chainlit run app.py -w
+uv run python app.py
 git status --short; git diff --stat; git log --oneline -5
 ```
