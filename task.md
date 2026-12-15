@@ -61,7 +61,7 @@ Rules of use (see `AGENTS.md` for the full process):
 
 ## Phase 3 — safety and control
 
-- [ ] **Step 10 — Guardrails: stay on topic, hide personal data** (FR-10)
+- [X] **Step 10 — Guardrails: stay on topic, hide personal data** (FR-10)
   `before_agent` refusal (word list, zero model cost); `PIIMiddleware` email redaction + CNIC
   detector.
   *Done when:* cricket question gets the fixed reply with no `usage_metadata`; CNIC/email reach
