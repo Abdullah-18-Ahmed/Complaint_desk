@@ -73,10 +73,11 @@ After (and only after) the human approves:
 1. Show what will be committed: `git status --short` and `git diff --stat`.
 2. Stage only the files that belong to that task: `git add <file> <file>` (never `git add -A`
    blindly; never stage `.env`).
-3. Commit with the step number as the first words:
+3. Mark the task `[X]` in `task.md` **in the same commit** (only if its acceptance check passed).
+4. Commit with the step number as the first words:
    `git commit -m "step 5: read-only tools with safe SQL"`.
-4. Run `git log --oneline -3` and include the new hash in your short reply.
-5. Mark the task `[X]` in `task.md` **in the same commit**, then stop.
+5. Push the commit to this project's own `origin` (standing instruction from the human).
+6. Run `git log --oneline -3` and include the new hash in your short reply, then stop.
 
 ### 2.4 One commit per task, numbered
 
@@ -141,7 +142,8 @@ git log --oneline -5
 - One approved task = one commit. Never commit unapproved work.
 - Never commit: `.env`, `__pycache__/`, `.venv/`, `.chainlit/`, logs, screenshots with real data.
 - Ensure `.gitignore` contains `.env` before the first commit.
-- No `push`, `force`, `revert`, tag or branch deletion unless the human explicitly asks first.
+- Push only this project's own `origin`, after every approved task (standing instruction).
+- No `force`, `revert`, tag or branch deletion unless the human explicitly asks first.
 
 ---
 
