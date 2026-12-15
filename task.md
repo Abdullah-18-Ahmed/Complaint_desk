@@ -72,7 +72,7 @@ Rules of use (see `AGENTS.md` for the full process):
   `HumanInTheLoopMiddleware`.
   *Done when:* approve adds exactly one row; reject adds none; over-cap refused even if approved.
 
-- [ ] **Step 12 — Limits and failures** (FR-12)
+- [X] **Step 12 — Limits and failures** (FR-12)
   `ModelCallLimitMiddleware` with a justified `run_limit`; `wrap_tool_call` returns a calm
   `ToolMessage` on DB errors.
   *Done when:* broken query → calm sentence, app alive, `ToolMessage` present; `run_limit=1` ends

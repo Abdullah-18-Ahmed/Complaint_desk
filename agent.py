@@ -1,10 +1,20 @@
 import os
 
+import psycopg
 from dotenv import load_dotenv
 from langchain.agents import create_agent
-from langchain.agents.middleware import HumanInTheLoopMiddleware
+from langchain.agents.middleware import (
+    AgentMiddleware,
+    HumanInTheLoopMiddleware,
+    ModelCallLimitMiddleware,
+    after_agent,
+)
 from langchain.chat_models import init_chat_model
+from langchain_core.messages import AIMessage, RemoveMessage, ToolMessage
 from pydantic import BaseModel
+
+BUSY_MESSAGE = "Our system is busy, please try again in a minute."
+POLITE_MESSAGE = "Sorry, this is taking longer than expected. Please try again in a moment."
 
 load_dotenv(override=True)
 
@@ -25,6 +35,32 @@ SYSTEM_PROMPT = (
 )
 
 model = init_chat_model(MODEL, temperature=0, timeout=30, max_retries=2)
+
+
+class SafeToolCalls(AgentMiddleware):
+    def wrap_tool_call(self, request, handler):
+        try:
+            return handler(request)
+        except psycopg.Error:
+            return ToolMessage(
+                content=BUSY_MESSAGE,
+                tool_call_id=request.tool_call["id"],
+                status="error",
+            )
+
+
+call_limit = ModelCallLimitMiddleware(run_limit=8, exit_behavior="end")
+
+
+@after_agent
+def calm_limit(state, runtime):
+    last = state["messages"][-1]
+    if isinstance(last, AIMessage) and "Model call limits exceeded" in last.text:
+        return {"messages": [RemoveMessage(id=last.id), AIMessage(content=POLITE_MESSAGE)]}
+    return None
+
+
+safe_tool_calls = SafeToolCalls()
 
 credit_gate = HumanInTheLoopMiddleware(
     interrupt_on={
