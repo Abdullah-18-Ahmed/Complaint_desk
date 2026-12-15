@@ -15,7 +15,7 @@ Rules of use (see `AGENTS.md` for the full process):
 
 ## Phase 1 — the database
 
-- [ ] **Step 1 — Connect to Neon** (FR-1)
+- [X] **Step 1 — Connect to Neon** (FR-1)
   `db.py` (connection factory from `DATABASE_URL`), `check_db.py` (version + database name).
   *Done when:* version line prints; removing `DATABASE_URL` prints one sentence.
 
