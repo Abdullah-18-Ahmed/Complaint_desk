@@ -23,7 +23,7 @@ Rules of use (see `AGENTS.md` for the full process):
   Add `schema.sql` and `seed.sql` from the appendix; run both; `counts.py`.
   *Done when:* counts print 8 / 2 / 4 / 6 / 0, and the duplicate open ticket insert is rejected.
 
-- [ ] **Step 3 — A branch for class work** (FR-3)
+- [X] **Step 3 — A branch for class work** (FR-3)
   Create Neon `dev` branch with data, disable auto-delete, point `DATABASE_URL` at `dev`.
   *Done when:* 1004 + its events deleted on `dev`; `counts.py` shows 3 on `dev`, 4 on `production`.
 
