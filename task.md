@@ -47,7 +47,7 @@ Rules of use (see `AGENTS.md` for the full process):
   `prompts.py`: `@dynamic_prompt` with name, plan, area, active outage, visit hours, fakeable clock.
   *Done when:* customers 1 and 5 get different prompts; faked 11 pm promises next morning.
 
-- [ ] **Step 8 — Open a ticket, exactly once** (FR-8)
+- [X] **Step 8 — Open a ticket, exactly once** (FR-8)
   `open_ticket(category, summary)`: outage link, ticket + event in one transaction, reuse on
   unique violation; typed `DeskReply`.
   *Done when:* customer 2 opens one ticket with the DB ETA; customer 1 gets 1001, `is_new=False`;

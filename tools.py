@@ -1,3 +1,4 @@
+import psycopg
 from langchain.tools import ToolRuntime, tool
 
 from context import DeskContext
@@ -50,3 +51,89 @@ def get_ticket_status(ticket_id: int, runtime: ToolRuntime[DeskContext]) -> str:
     status, category, summary, note, at = row
     latest = f"Latest update: {note} ({at.isoformat()})." if note else "No updates yet."
     return f"Ticket {ticket_id} ({category}) is {status}. {summary} {latest}"
+
+
+@tool
+def open_ticket(
+    category: str,
+    summary: str,
+    runtime: ToolRuntime[DeskContext],
+) -> dict:
+    """Open a complaint ticket for the customer, linking any active outage in their area."""
+    customer_id = runtime.context.customer_id
+
+    with get_connection() as connection:
+        with connection.cursor() as cursor:
+            cursor.execute(
+                "select area from customers where id = %s",
+                (customer_id,),
+            )
+            area_row = cursor.fetchone()
+            if area_row is None:
+                return {
+                    "ticket_id": None,
+                    "is_new": False,
+                    "outage_eta": None,
+                    "message": "I can't find your account.",
+                }
+            area = area_row[0]
+
+            cursor.execute(
+                """
+                select id, eta
+                from outages
+                where status = 'active' and area = %s
+                order by started_at desc
+                limit 1
+                """,
+                (area,),
+            )
+            outage_row = cursor.fetchone()
+            outage_id = outage_row[0] if outage_row else None
+            eta = outage_row[1] if outage_row else None
+
+            try:
+                cursor.execute(
+                    """
+                    insert into tickets (customer_id, category, summary, outage_id)
+                    values (%s, %s, %s, %s)
+                    returning id
+                    """,
+                    (customer_id, category, summary, outage_id),
+                )
+                ticket_id = cursor.fetchone()[0]
+                cursor.execute(
+                    """
+                    insert into ticket_events (ticket_id, kind, note)
+                    values (%s, 'opened', 'Opened by chat.')
+                    """,
+                    (ticket_id,),
+                )
+                is_new = True
+            except psycopg.errors.UniqueViolation:
+                connection.rollback()
+                cursor.execute(
+                    """
+                    select id, outage_id
+                    from tickets
+                    where customer_id = %s and category = %s and status <> 'resolved'
+                    """,
+                    (customer_id, category),
+                )
+                existing_id, existing_outage_id = cursor.fetchone()
+                ticket_id = existing_id
+                is_new = False
+                eta = None
+                if existing_outage_id is not None:
+                    cursor.execute(
+                        "select eta from outages where id = %s",
+                        (existing_outage_id,),
+                    )
+                    eta_row = cursor.fetchone()
+                    eta = eta_row[0] if eta_row else None
+
+    return {
+        "ticket_id": ticket_id,
+        "is_new": is_new,
+        "outage_eta": eta.isoformat() if eta else None,
+    }
